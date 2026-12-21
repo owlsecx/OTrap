@@ -1,0 +1,14 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OTrap
+GenericName=Multi-Protocol Honeypot
+Comment=Multi-protocol honeypot — SSH, HTTP, FTP, Telnet and custom listeners
+Exec=x-terminal-emulator -e bash -c "sudo /usr/bin/OTrap; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=ONet;
+Keywords=OTrap;owlsec;honeypot;ssh;http;deception;;
+StartupNotify=true
