@@ -10,6 +10,16 @@ from .storage_config import StorageConfig
 #  STORAGE MANAGER
 # ═══════════════════════════════════════════════════════════════
 
+def _safe_event(entry):
+    event = dict(entry)
+    if event.get("password"):
+        event["password"] = "[REDACTED]"
+    if event.get("path"):
+        event["path"] = "[REDACTED]"
+        event["message"] = "Request: [REDACTED]"
+    return event
+
+
 class StorageManager:
     _SCHEMA = """
     CREATE TABLE IF NOT EXISTS events (
@@ -52,6 +62,7 @@ class StorageManager:
             self._cfg.backend = StorageConfig.TEXT
 
     def write(self, entry: dict):
+        entry = _safe_event(entry)
         with self._lock:
             if self._cfg.backend in (StorageConfig.TEXT, StorageConfig.BOTH):
                 self._write_text(entry)

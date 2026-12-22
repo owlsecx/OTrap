@@ -437,6 +437,8 @@ def module_export():
     out_path = _prompt("Output file path", default_out)
 
     out_dir = os.path.dirname(os.path.abspath(out_path))
+    from .storage import _safe_event
+    events = [_safe_event(event) for event in events]
     os.makedirs(out_dir, exist_ok=True)
 
     # ── Write ─────────────────────────────────────────────────
