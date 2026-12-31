@@ -7,7 +7,7 @@ from .deps import Dict, os, re
 #  CONSTANTS & COLORS
 # ═══════════════════════════════════════════════════════════════
 
-VERSION   = "v1.0"
+VERSION   = "v2.0.0"
 TOOL_NAME = "OTrap"
 CONF_FILE = os.path.expanduser("~/.otrap_config.json")
 

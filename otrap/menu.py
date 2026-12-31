@@ -71,7 +71,7 @@ def main_menu():
             ("4", "View Log        ", "Browse and filter captured events",         C.YELLOW),
             ("5", "Live Monitor    ", "Real-time scrolling event feed",            C.MAGENTA),
             ("6", "Statistics      ", "Threat map · top IPs · charts",            C.ORANGE),
-            ("7", "Export          ", "Save events as JSON / CSV / JSONL / Text",  C.BLUE),
+            ("7", "Export          ", "Save events as JSON / CSV / JSONL / Text / HTML",  C.BLUE),
             ("8", "Blocklist       ", "View / manage blocked IPs",                 C.RED),
             ("9", "Settings        ", "Storage · ports · timeouts · workers",      C.DIM + C.WHITE),
         ]

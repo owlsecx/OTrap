@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+from .interrupt import single_interrupt
 from .deps import os, signal, sys
 from .banner import banner
 from .help import show_help
@@ -27,6 +28,7 @@ def _parse_cli():
 
 
 def main_guard():
+    single_interrupt()
     _args = _parse_cli()
     if getattr(_args, "version", False):
         print(f"{TOOL_NAME} {VERSION}"); raise SystemExit(0)
@@ -41,11 +43,13 @@ def main_guard():
         print(color("\n\n  [!] Interrupt received — shutting down…", C.ORANGE))
         for srv in list(_ACTIVE_SERVERS.values()):
             srv.stop()
-        _STORAGE.close()
+        try:
+            _STORAGE.close()
+        except Exception:
+            pass
         print(color("  [✔] All listeners stopped — owlsec.org  🦉\n", C.GREEN))
         sys.exit(0)
 
-    signal.signal(signal.SIGINT,  _shutdown)
     signal.signal(signal.SIGTERM, _shutdown)
 
     # ── Load or initialise config ─────────────────────────────
@@ -53,21 +57,19 @@ def main_guard():
     saved_cfg = load_config()
     _CFG.__dict__.update(saved_cfg.__dict__)
 
-    if first_run:
-        clear(); banner()
-        print(color("  ★  Welcome to OTrap " + VERSION, C.CYAN + C.BOLD))
-        print(color("  ★  First-run setup — let's configure your storage backend.", C.WHITE))
-        print()
-        sc          = storage_wizard()
-        _CFG.storage = sc
-        save_config(_CFG)
-        pause()
-
-    _reinit_globals()
-
     try:
+        if first_run:
+            clear(); banner()
+            print(color("  ★  Welcome to OTrap " + VERSION, C.CYAN + C.BOLD))
+            print(color("  ★  First-run setup — let's configure your storage backend.", C.WHITE))
+            print()
+            sc           = storage_wizard()
+            _CFG.storage = sc
+            save_config(_CFG)
+            pause()
+        _reinit_globals()
         main_menu()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         _shutdown()
     except SystemExit:
         pass

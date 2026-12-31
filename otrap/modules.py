@@ -1,6 +1,7 @@
 
 
 from __future__ import annotations
+from .htmlkit import html_bars, html_page, html_search, html_table, html_tiles
 from .deps import Dict, List, Tuple, csv, defaultdict, json, os, time
 from .banner import banner
 from .config import save_config
@@ -314,11 +315,11 @@ def module_statistics():
 
     # ── Overview ──────────────────────────────────────────────
     section("Overview")
-    row("Total events",       total,                vc=C.WHITE)
-    row("Unique IPs",         len(ip_counts),        vc=C.CYAN)
-    row("Credential attempts",cred_attempts,         vc=C.ORANGE)
-    row("Blocked IPs",        blocked,               vc=C.RED)
-    row("Active listeners",   len(_ACTIVE_SERVERS),  vc=C.GREEN)
+    row("Total events",       total,                val_color=C.WHITE)
+    row("Unique IPs",         len(ip_counts),        val_color=C.CYAN)
+    row("Credential attempts",cred_attempts,         val_color=C.ORANGE)
+    row("Blocked IPs",        blocked,               val_color=C.RED)
+    row("Active listeners",   len(_ACTIVE_SERVERS),  val_color=C.GREEN)
 
     # ── Threat Distribution ───────────────────────────────────
     section("Threat Level Distribution")
@@ -391,6 +392,25 @@ def module_statistics():
 #  MODULE: EXPORT
 # ═══════════════════════════════════════════════════════════════
 
+def events_page(events: List[dict], proto_filter: str = "", ip_filter: str = "") -> str:
+    """HTML report of the events. Everything in them comes from strangers
+    and is escaped by the table."""
+    count = lambda key: sorted(
+        ((k, sum(e.get(key) == k for e in events)) for k in {e.get(key) for e in events} if k),
+        key=lambda x: -x[1])[:10]
+    sources = count("src_ip")
+    body = html_tiles([("Events", len(events), ""), ("Sources", len({e.get("src_ip") for e in events}), "addresses"),
+                       ("With login data", sum(bool(e.get("username") or e.get("password")) for e in events), "")])
+    body += html_bars("Protocols", count("protocol")) + html_bars("Most active sources", sources)
+    body += "<h2>Events</h2>\n" + html_search("Filter events") + html_table(
+        ("Time", "Protocol", "Source", "Port", "Message", "User", "Password", "Agent", "Threat"),
+        [tuple("" if e.get(k) is None else e.get(k) for k in
+               ("timestamp", "protocol", "src_ip", "src_port", "message", "username", "password", "user_agent", "threat"))
+         for e in events], find=True)
+    meta = [("Generated", now_str())] + [(n, v) for n, v in (("Protocol", proto_filter), ("Source", ip_filter)) if v]
+    return html_page("OTrap", VERSION, "khaled.s.haddad · owlsec.org", "Honeypot Report", meta, body)
+
+
 def module_export():
     clear(); banner()
     print_header("Export Events")
@@ -410,11 +430,12 @@ def module_export():
         ("2", C.YELLOW, "CSV          ", "Spreadsheet compatible"),
         ("3", C.GREEN,  "JSONL        ", "Line-delimited JSON — streamable"),
         ("4", C.WHITE,  "Plain Text   ", "Readable event report"),
+        ("5", C.MAGENTA, "HTML         ", "Report page with search and sorting"),
     ]
     for key, clr, name, desc in fmts:
         print("  " + color(f"[{key}]", clr) + "  " +
               color(name, C.WHITE) + color("─ " + desc, C.DIM))
-    fmt = _prompt("Select format [1/2/3/4]", "1")
+    fmt = _prompt("Select format [1/2/3/4/5]", "1")
 
     # ── Filters ───────────────────────────────────────────────
     section("Filters  (optional)")
@@ -431,7 +452,7 @@ def module_export():
 
     # ── Output Path ───────────────────────────────────────────
     section("Output Path")
-    ext_map = {"1": ".json", "2": ".csv", "3": ".jsonl", "4": ".txt"}
+    ext_map = {"1": ".json", "2": ".csv", "3": ".jsonl", "4": ".txt", "5": ".html"}
     ext     = ext_map.get(fmt, ".json")
     default_out = os.path.join(os.getcwd(), f"otrap_export_{ts_compact()}{ext}")
     out_path = _prompt("Output file path", default_out)
@@ -460,6 +481,10 @@ def module_export():
             with open(out_path, "w", encoding="utf-8") as f:
                 for e in events:
                     f.write(json.dumps(e, ensure_ascii=False, default=str) + "\n")
+
+        elif fmt == "5":
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(events_page(events, proto_filter, ip_filter))
 
         else:  # plain text
             with open(out_path, "w", encoding="utf-8") as f:

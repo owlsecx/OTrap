@@ -95,7 +95,7 @@ def show_help():
         _ln(color("[4]", C.YELLOW)   + "  View Log         " + color("Filter / browse events with paging", C.DIM + C.WHITE)),
         _ln(color("[5]", C.MAGENTA)  + "  Live Monitor     " + color("Real-time scrolling event feed", C.DIM + C.WHITE)),
         _ln(color("[6]", C.ORANGE)   + "  Statistics       " + color("Threat map · top IPs · protocol chart · passwords", C.DIM + C.WHITE)),
-        _ln(color("[7]", C.BLUE)     + "  Export           " + color("JSON / CSV / JSONL / Report — you choose path", C.DIM + C.WHITE)),
+        _ln(color("[7]", C.BLUE)     + "  Export           " + color("JSON / CSV / JSONL / Text / HTML — you choose path", C.DIM + C.WHITE)),
         _ln(color("[8]", C.RED)      + "  Blocklist        " + color("View / add / remove / clear blocked IPs", C.DIM + C.WHITE)),
         _ln(color("[9]", C.DIM + C.WHITE) + "  Settings     " + color("Ports · storage · timeouts · workers", C.DIM + C.WHITE)),
         _ln(color("[H]", C.YELLOW)   + "  Help             " + color("This screen", C.DIM + C.WHITE)),

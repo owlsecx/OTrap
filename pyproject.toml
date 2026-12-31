@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "otrap"
-version = "1.0"
+version = "2.0.0"
 description = "OTrap is a honeypot and deception toolkit that stands up decoy services to detect and log attacker interaction. It emulates common service banners, records connection metadata and payloads, and alerts on suspicious activity."
 readme = "README.md"
 requires-python = ">=3.8"
